@@ -96,6 +96,16 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/digital-biome" \
             > "$RUNNER_TEMP/content-baseline.json"
           pnpm exec tsx scripts/delivery/content-candidate.ts baseline "$RUNNER_TEMP/content-baseline.json"
+      - name: Fail loudly when unreleased application changes block content deployment
+        if: steps.baseline.outputs.eligible != 'true'
+        run: |
+          echo "::error title=Content deployment blocked::Production baseline is not a lock-only ancestor of this candidate, so content auto-deploy is blocked and the site was NOT updated. Main contains unreleased application changes; run a formal production release (Prepare Release -> merge -> Deploy Production) to unblock content deployment."
+          {
+            echo '### Content deployment blocked'
+            echo
+            echo 'The candidate is a lock-only content update, but production is not its lock-only ancestor: main contains unreleased application changes. The site was **not** updated. A formal production release is required before content auto-deploy can resume.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - name: Create short-lived public data product reader
         if: steps.baseline.outputs.eligible == 'true'
         id: reader
