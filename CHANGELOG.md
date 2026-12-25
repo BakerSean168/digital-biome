@@ -5,6 +5,13 @@ All notable Digital Biome changes are documented here.
 The project follows Semantic Versioning for repository releases. Performance numbers are build
 artifact measurements, not synthetic browser timing claims.
 
+## [0.19.2](https://github.com/BakerSean168/digital-biome/compare/v0.19.1...v0.19.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **delivery:** restore reliable single-build content publication ([#305](https://github.com/BakerSean168/digital-biome/issues/305)) ([7f03ae9](https://github.com/BakerSean168/digital-biome/commit/7f03ae9e76cd7af4c460ad6fd068461f7e1eff1d))
+
 ## [0.19.1](https://github.com/BakerSean168/digital-biome/compare/v0.19.0...v0.19.1) (2026-11-28)
 
 
