@@ -50,7 +50,9 @@ const searchKeywords = [fileSlug, fileSlug.replaceAll('-', ' ')].join(' ');
       </p>
     )}
     <h1 class="text-3xl font-bold mb-2 text-foreground">{title}</h1>
-    <span class="sr-only" aria-hidden="true">{searchKeywords}</span>
+    <span class="sr-only" aria-hidden="true">
+      {searchKeywords}
+    </span>
     {description && <p class="text-muted-foreground m-0">{description}</p>}
   </header>
 
