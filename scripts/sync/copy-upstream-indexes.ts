@@ -173,14 +173,15 @@ function readLocalBlogEdges(indexDir: string): Map<string, string[]> {
 
   for (const entry of graph.entries ?? []) {
     if (typeof entry.sourceId !== 'string' || !Array.isArray(entry.outgoingIds)) continue;
-    if (!publicIds.has(entry.sourceId)) continue;
+    const sourceId = entry.sourceId;
+    if (!publicIds.has(sourceId)) continue;
     const targets = entry.outgoingIds.filter(
       (id): id is string =>
         typeof id === 'string' &&
         publicIds.has(id) &&
-        (entry.sourceId.startsWith(BLOG_ID_PREFIX) || id.startsWith(BLOG_ID_PREFIX)),
+        (sourceId.startsWith(BLOG_ID_PREFIX) || id.startsWith(BLOG_ID_PREFIX)),
     );
-    if (targets.length > 0) result.set(entry.sourceId, targets);
+    if (targets.length > 0) result.set(sourceId, targets);
   }
   return result;
 }
