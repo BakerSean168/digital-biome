@@ -29,6 +29,11 @@ const { title, description, tags, created, updated } = entry.data;
 const archiveLabel = slug.startsWith('obsidian/blogs/')
   ? formatArchiveMonth(entry.data.archive_month)
   : undefined;
+// Pagefind indexes page text, not URLs, so a note whose slug words never
+// appear in its body (e.g. ai-free-quote) is unfindable by filename.
+// Emit the slug and its spaced form as visually hidden indexable text.
+const fileSlug = slug.split('/').pop() ?? slug;
+const searchKeywords = [fileSlug, fileSlug.replaceAll('-', ' ')].join(' ');
 ---
 
 <NotesLayout title={title} description={description || ''} headings={headings} currentSlug={slug}>
@@ -45,6 +50,9 @@ const archiveLabel = slug.startsWith('obsidian/blogs/')
       </p>
     )}
     <h1 class="text-3xl font-bold mb-2 text-foreground">{title}</h1>
+    <span class="sr-only" aria-hidden="true">
+      {searchKeywords}
+    </span>
     {description && <p class="text-muted-foreground m-0">{description}</p>}
   </header>
 
