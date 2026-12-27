@@ -5,6 +5,13 @@ All notable Digital Biome changes are documented here.
 The project follows Semantic Versioning for repository releases. Performance numbers are build
 artifact measurements, not synthetic browser timing claims.
 
+## [0.20.2](https://github.com/BakerSean168/digital-biome/compare/v0.20.1...v0.20.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **sync:** merge local blog edges into upstream link graph ([#317](https://github.com/BakerSean168/digital-biome/issues/317)) ([2efc470](https://github.com/BakerSean168/digital-biome/commit/2efc470790c6256cf7f184945afe6316691edf1b))
+
 ## [0.20.1](https://github.com/BakerSean168/digital-biome/compare/v0.20.0...v0.20.1) (2026-12-27)
 
 
