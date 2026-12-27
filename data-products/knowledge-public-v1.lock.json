@@ -2,15 +2,15 @@
   "protocolVersion": 1,
   "product": "knowledge-public-v1",
   "producerRepository": "BakerSean168/thought-forest",
-  "sourceRevision": "96a8304ebbb8a962320a86d8284e3859f2e148bb",
-  "releaseTag": "knowledge-public-v1-96a8304ebbb8a962320a86d8284e3859f2e148bb",
+  "sourceRevision": "bb15d19e889d4b86f93968e83039db544e673e4c",
+  "releaseTag": "knowledge-public-v1-bb15d19e889d4b86f93968e83039db544e673e4c",
   "artifact": {
     "name": "knowledge-public-v1.json",
-    "sha256": "sha256:3ceb4fd650d14de9d90304757160f6b9c01e3b3d3ec271f9251fed91934d76ac"
+    "sha256": "sha256:440b0a19ac86b318961610c487dbd14346bd5b1f192caf2d4bd3ae3b89423a8c"
   },
   "manifest": {
     "name": "knowledge-public-v1.manifest.json",
-    "sha256": "sha256:7afc2ab07d9d5181fea34e5c85f7616a85efe365e62d50899e6b0d9f4cba4153"
+    "sha256": "sha256:6d32f7045c9ec50e25c8ed18a353465810aef6a5c93ad42336015cc27c762ea4"
   },
-  "semanticSha256": "sha256:eb1b781e3c15eca2bf0f2f75df2c227a87ebdb4a4bcd277a8bc7b65b7397664f"
+  "semanticSha256": "sha256:966712a8e5dc35dd492b90d5b470b7766a3c1e8a5f573cabf727f069e755f5c7"
 }
