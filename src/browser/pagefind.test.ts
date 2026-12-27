@@ -4,6 +4,7 @@ import {
   createPagefindAdapter,
   hydratePagefindResults,
   hydratePagefindResultsWithStatus,
+  normalizePagefindQuery,
   normalizePagefindResult,
   searchPagefind,
   type PagefindRuntime,
@@ -257,4 +258,24 @@ test('reports hydration failure when every synchronous hydration fails', async (
   assert.equal(outcome.status, 'hydration-failed');
   assert.deepEqual(outcome.results, []);
   assert.equal(outcome.failedCount, 2);
+});
+
+test('normalizes slug-style query separators so filename searches match', async () => {
+  assert.equal(normalizePagefindQuery('ai-free-quote'), 'ai free quote');
+  assert.equal(normalizePagefindQuery('  ai_free--quote '), 'ai free quote');
+  assert.equal(normalizePagefindQuery('免费 AI 额度'), '免费 AI 额度');
+
+  const seen: string[] = [];
+  const outcome = await searchPagefind(
+    async () => ({
+      init: async () => undefined,
+      search: async (query: string) => {
+        seen.push(query);
+        return { results: [] };
+      },
+    }),
+    'ai-free-quote',
+  );
+  assert.equal(outcome.status, 'zero-match');
+  assert.deepEqual(seen, ['ai free quote']);
 });
