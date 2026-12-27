@@ -120,6 +120,16 @@ export async function hydratePagefindResults(
   return (await hydratePagefindResultsWithStatus(results)).results;
 }
 
+/**
+ * Pagefind indexes hyphenated text as separate words, but a hyphenated query
+ * term never matches them (searching a slug like ai-free-quote returned zero
+ * results while the spaced form matched). Normalize slug-style separators to
+ * spaces so filename searches work as typed.
+ */
+export function normalizePagefindQuery(query: string): string {
+  return query.replaceAll(/[-_]+/g, ' ').replaceAll(/\s+/g, ' ').trim();
+}
+
 export async function searchPagefind(
   load: PagefindLoader,
   query: string,
@@ -136,7 +146,7 @@ export async function searchPagefind(
   if (!pagefind) return { status: 'unavailable', results: [], failedCount: 0 };
 
   try {
-    const search = await pagefind.search(query);
+    const search = await pagefind.search(normalizePagefindQuery(query));
     const results = limit === undefined ? search.results : search.results.slice(0, limit);
     const hydration = await hydratePagefindResultsWithStatus(results);
     let status: PagefindSearchStatus = 'success';
