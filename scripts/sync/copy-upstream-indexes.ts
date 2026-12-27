@@ -1,6 +1,14 @@
 /**
- * Upstream index copier — replaces locally-generated link-graph.json and
- * tag-index.json with the upstream versions from <selected-source>/generated/.
+ * Upstream index copier — replaces locally-generated link-graph.json with the
+ * upstream version from <selected-source>/generated/, merging back the local
+ * blog edges the upstream graph cannot contain.
+ *
+ * The upstream knowledge index deliberately excludes blogs/ (blogs travel a
+ * separate projection channel), so a wholesale replace erases every
+ * blog<->note edge and blog pages render empty upstream/downstream sidebars.
+ * Local edges touching obsidian/blogs/ are therefore unioned into the
+ * upstream graph, restricted to public notes on both ends so draft or
+ * private blogs never leak into backlink lists.
  *
  * Why replace rather than merge?
  *
@@ -83,11 +91,27 @@ export function copyUpstreamLinkGraph(knowledgeIndexDir: string, indexDir: strin
   }
 
   // Transform to local format
-  const entries = upstream
-    .map((item) => ({
-      sourceId: item.sourceId,
-      outgoingIds: item.outgoing.map((o) => o.resolvedId).filter((id): id is string => Boolean(id)),
-    }))
+  const merged = new Map<string, Set<string>>();
+  for (const item of upstream) {
+    const targets = item.outgoing
+      .map((o) => o.resolvedId)
+      .filter((id): id is string => Boolean(id));
+    if (targets.length === 0) continue;
+    merged.set(item.sourceId, new Set(targets));
+  }
+
+  // Union local blog edges (see module doc). The local graph was just built
+  // by buildIndexes from the synced files, blogs included; the reconciled
+  // notes-index beside it is the visibility snapshot for both endpoints.
+  const localBlogEdges = readLocalBlogEdges(indexDir);
+  for (const [sourceId, targetIds] of localBlogEdges) {
+    const existing = merged.get(sourceId) ?? new Set<string>();
+    for (const targetId of targetIds) existing.add(targetId);
+    merged.set(sourceId, existing);
+  }
+
+  const entries = [...merged.entries()]
+    .map(([sourceId, targetIds]) => ({ sourceId, outgoingIds: [...targetIds] }))
     .filter((entry) => entry.outgoingIds.length > 0);
 
   const output = {
@@ -99,6 +123,65 @@ export function copyUpstreamLinkGraph(knowledgeIndexDir: string, indexDir: strin
 
   fs.writeFileSync(localPath, JSON.stringify(output, null, 2), 'utf-8');
   console.log(
-    `  [copy-upstream-indexes] Replaced link-graph.json (${entries.length} entries with outgoing links)`,
+    `  [copy-upstream-indexes] Replaced link-graph.json (${entries.length} entries with outgoing links, ${localBlogEdges.size} local blog sources merged)`,
   );
+}
+
+const BLOG_ID_PREFIX = 'obsidian/blogs/';
+
+interface LocalLinkGraph {
+  entries?: Array<{ sourceId?: unknown; outgoingIds?: unknown }>;
+}
+
+interface LocalNotesIndex {
+  entries?: Array<{
+    id?: unknown;
+    draft?: unknown;
+    private?: unknown;
+    visibility?: unknown;
+  }>;
+}
+
+/**
+ * Local edges touching a blog, restricted to public notes on both ends.
+ * Returns an empty map when the local graph or notes index is absent or
+ * malformed; the upstream graph alone is still a valid outcome.
+ */
+function readLocalBlogEdges(indexDir: string): Map<string, string[]> {
+  const result = new Map<string, string[]>();
+  const graphPath = path.join(indexDir, 'link-graph.json');
+  const notesPath = path.join(indexDir, 'notes-index.json');
+  if (!fs.existsSync(graphPath) || !fs.existsSync(notesPath)) return result;
+
+  let graph: LocalLinkGraph;
+  let notes: LocalNotesIndex;
+  try {
+    graph = JSON.parse(fs.readFileSync(graphPath, 'utf-8'));
+    notes = JSON.parse(fs.readFileSync(notesPath, 'utf-8'));
+  } catch (e) {
+    console.warn(`  [copy-upstream-indexes] Failed to parse local indexes for blog merge: ${e}`);
+    return result;
+  }
+
+  const publicIds = new Set<string>();
+  for (const entry of notes.entries ?? []) {
+    if (typeof entry.id !== 'string') continue;
+    if (entry.draft === true || entry.private === true) continue;
+    if (entry.visibility !== undefined && entry.visibility !== 'public') continue;
+    publicIds.add(entry.id);
+  }
+
+  for (const entry of graph.entries ?? []) {
+    if (typeof entry.sourceId !== 'string' || !Array.isArray(entry.outgoingIds)) continue;
+    const sourceId = entry.sourceId;
+    if (!publicIds.has(sourceId)) continue;
+    const targets = entry.outgoingIds.filter(
+      (id): id is string =>
+        typeof id === 'string' &&
+        publicIds.has(id) &&
+        (sourceId.startsWith(BLOG_ID_PREFIX) || id.startsWith(BLOG_ID_PREFIX)),
+    );
+    if (targets.length > 0) result.set(sourceId, targets);
+  }
+  return result;
 }
